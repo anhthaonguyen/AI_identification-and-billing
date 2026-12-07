@@ -30,30 +30,33 @@ Khi khách hàng đặt sản phẩm vào khu vực thanh toán, hệ thống s�
 | **Data Management & Augmentation** | **Roboflow** | Quản lý tập dữ liệu, gán nhãn hộp giới hạn (Bounding Box), chuẩn hóa kích thước ảnh (`640x640`) và tăng cường dữ liệu (Data Augmentation). |
 | **Training Environment** | **Google Colab (GPU)** | Môi trường huấn luyện mô hình đám mây với PyTorch và Ultralytics. |
 | **Billing & Inference Pipeline** | **Python, OpenCV** | Xử lý luồng ảnh/video/webcam, bóc tách nhãn & đơn giá sản phẩm, tự động tính tổng hóa đơn. |
-
 ---
-
+![YOLO Architecture](assets/yolo.png)
+![YOLOv11 Benchmark](assets/yolo11.png)
 ## 📊 Quy trình xây dựng & Dữ liệu (Dataset & Pipeline)
 
 1. **Thu thập dữ liệu (Data Collection):**
    * Thu thập **513 hình ảnh gốc** thuộc **29 danh mục sản phẩm** tiêu dùng phổ biến từ cửa hàng bán lẻ/siêu thị thực tế và nguồn trực tuyến.
    * Đa dạng hóa góc chụp, điều kiện ánh sáng và bố cục sản phẩm.
-     
+![Data Collection](assets/Thu%20thập%20dữ%20liệu.png)
 2. **Tiền xử lý & Tăng cường dữ liệu (Roboflow):**
    * Gán nhãn 29 lớp sản phẩm kèm thông tin định giá.
    * Resize toàn bộ ảnh về kích thước chuẩn **`640 x 640` pixels**.
    * Áp dụng các kỹ thuật **Data Augmentation** (lật ảnh, xoay, cắt, điều chỉnh độ sáng và độ tương phản), mở rộng quy mô bộ dữ liệu từ **513 lên 988 hình ảnh**.
    * Phân chia tập dữ liệu theo tỷ lệ chuẩn: **70% Train – 20% Validation – 10% Test**.
+![Data Preprocessing](assets/Xử%20lý%20dữ%20liệu.png)
 3. **Huấn luyện mô hình (Model Training):**
    * Huấn luyện mô hình **YOLOv11n (Nano)** trong **40 epochs** trên Google Colab GPU.
+   * Kết quả:
+![Training Metrics and Loss](assets/Đánh%20giá.png)
 4. **Xây dựng luồng tính tiền tự động (Automated Billing Logic):**
    * Tải trọng số mô hình đã huấn luyện (`best.pt`) và chạy suy luận trên ảnh tĩnh, video hoặc luồng **Webcam trực tiếp**.
    * Trích xuất tên sản phẩm và đơn giá từ các nhãn được nhận diện, đếm số lượng từng mặt hàng và cộng dồn tổng giá trị đơn hàng hiển thị trực quan lên khung hình.
 5.  **Xây dựng luồng tính tiền & Tích hợp Webcam (Deployment & Automated Billing)**
    * Cơ chế định giá tự động: Nạp trọng số best.pt và chạy suy luận qua OpenCV. Hệ thống tự động duyệt qua từng Bounding Box, tách chuỗi nhãn theo dấu gạch ngang (label.split("-", 1)) để lấy tên sản phẩm và trích xuất giá trị số trước hậu tố "VND".
    * Hai chế độ xuất hóa đơn:
-- Hiển thị trực quan trên khung hình (Visual Overlay): Vẽ khung nhận diện, hiển thị đơn giá từng món và tổng hóa đơn (Total: 33000.0 VND) trực tiếp trên ảnh/video.
-- Xuất bảng hóa đơn chi tiết qua Webcam (Real-time Tabular Receipt): Gom nhóm các sản phẩm cùng loại, thống kê số lượng (quantity), đơn giá (price), thành tiền (total_price) và in bảng hóa đơn tổng hợp bằng thư viện tabulate (ví dụ: 3 Hada Labo + 2 Mì Lẩu Nấm = Total: 224,000 VND).
+     Hiển thị trực quan trên khung hình (Visual Overlay): Vẽ khung nhận diện, hiển thị đơn giá từng món và tổng hóa đơn (Total: 33000.0 VND) trực tiếp trên ảnh/video.
+     Xuất bảng hóa đơn chi tiết qua Webcam (Real-time Tabular Receipt): Gom nhóm các sản phẩm cùng loại, thống kê số lượng (quantity), đơn giá (price), thành tiền (total_price) và in bảng hóa đơn tổng hợp bằng thư viện tabulate (ví dụ: 3 Hada Labo + 2 Mì Lẩu Nấm = Total: 224,000 VND).
 
 ---
 
